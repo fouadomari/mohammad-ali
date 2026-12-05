@@ -389,7 +389,7 @@
       w = window.innerWidth; h = window.innerHeight;
       canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      fw = w < h ? Math.min(w * 1.8, h * 1.0) : Math.min(w * 1.0, h * 1.38, 1700);   // large, 3:2 (overflows width on phones)
+      fw = w < h ? w * 0.94 : Math.min(w * 1.0, h * 1.38, 1700);   // 3:2 — fits the screen width on phones, large on desktop
       fh = fw * 2 / 3;
       fx = (w - fw) / 2; fy = (h - fh) / 2;
       amp = fh * 0.045;
