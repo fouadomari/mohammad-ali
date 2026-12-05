@@ -389,7 +389,9 @@
       w = window.innerWidth; h = window.innerHeight;
       canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      fw = w < h ? w * 0.94 : Math.min(w * 1.0, h * 1.38, 1700);   // 3:2 — fits the screen width on phones, large on desktop
+      const phone = Math.min(w, h) < 600;
+      fw = phone ? Math.min(w * 0.72, h * 0.55 * 1.5)                 // phones (portrait or landscape): modest, fully on screen
+         : w < h ? w * 0.94 : Math.min(w * 1.0, h * 1.38, 1700);        // tablets / desktop: large, 3:2
       fh = fw * 2 / 3;
       fx = (w - fw) / 2; fy = (h - fh) / 2;
       amp = fh * 0.045;
