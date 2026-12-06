@@ -44,7 +44,7 @@
       mediaOpen: 'عرض التغطية',
       sending: 'جارٍ الإرسال…', sent: 'تم استلام مراسلتكم، وسيتم التواصل معكم عبر القنوات الرسمية.',
       invalid: 'يُرجى استكمال الحقول المطلوبة بشكل صحيح.',
-      sendFail: 'تعذّر الإرسال حالياً. يمكنكم المراسلة مباشرة عبر البريد الرسمي.',
+      sendFail: 'تعذّر الإرسال حالياً. يمكنكم إرسال المراسلة مباشرة عبر البريد:',
       cvMissing: 'السيرة التنفيذية غير متاحة حالياً — سيتم إضافتها قريباً.',
     },
     en: {
@@ -79,7 +79,7 @@
       mediaOpen: 'View coverage',
       sending: 'Sending…', sent: 'Your message has been received. We will respond through official channels.',
       invalid: 'Please complete the required fields correctly.',
-      sendFail: 'Could not send right now. Please write directly to the official email.',
+      sendFail: 'Could not send right now. You can send it directly by email:',
       cvMissing: 'The executive CV is not available yet — it will be added shortly.',
     },
   };
@@ -348,8 +348,8 @@
         status.textContent = t('sent');
       } catch (err) {
         // Fallback: open the visitor's mail app with the same formal letter, ready to send.
-        const href = `mailto:${C.contact.email}?subject=${encodeURIComponent(letter.subject)}&body=${encodeURIComponent(letter.text)}`;
-        status.innerHTML = `${esc(t('sendFail'))} <a href="${esc(href)}" style="text-decoration:underline">${esc(C.contact.email)}</a>`;
+        const href = `mailto:${C.contact.formEmail}?subject=${encodeURIComponent(letter.subject)}&body=${encodeURIComponent(letter.text)}`;
+        status.innerHTML = `${esc(t('sendFail'))} <a href="${esc(href)}" style="text-decoration:underline">${esc(C.contact.formEmail)}</a>`;
         status.classList.add('is-error');
       } finally { btn.disabled = false; }
     });
