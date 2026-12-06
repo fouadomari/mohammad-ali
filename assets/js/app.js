@@ -263,7 +263,61 @@
     toastTimer = setTimeout(() => el.classList.remove('is-shown'), 3800);
   }
 
-  /* ---------------- Contact form (Netlify Forms) ---------------- */
+  /* ---------------- Formal letter for the official inbox ----------------
+     The message always reaches the Board in Arabic official-correspondence form:
+     addressee, subject, salutation, body, closing, sender block and date. */
+  const INQUIRY_AR = {
+    'official-invitation': 'دعوة رسمية',
+    'media-coordination': 'تنسيق إعلامي',
+    'institutional-partnership': 'شراكة مؤسسية',
+  };
+  function formalLetter(form) {
+    const v = (n) => ((form.elements[n] && form.elements[n].value) || '').trim();
+    const kind = INQUIRY_AR[(form.querySelector('input[name="inquiry"]:checked') || {}).value] || 'مراسلة رسمية';
+    const name = v('name'), org = v('organization'), email = v('email'), phone = v('phone');
+    const topic = v('subject'), body = v('message');
+    const date = new Date().toLocaleDateString('ar-JO-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' });
+    const P = C.person;
+    const subject = `مراسلة رسمية | ${kind} | ${topic} — ${org}`;
+    const text = [
+      `حضرة ${P.name.ar} المحترم`,
+      `${P.title.ar}`,
+      '',
+      `الموضوع: ${topic}`,
+      `نوع المراسلة: ${kind}`,
+      '',
+      'تحية طيبة وبعد،',
+      '',
+      body,
+      '',
+      'وتفضلوا بقبول فائق الاحترام والتقدير،',
+      '',
+      name,
+      org,
+      `البريد الإلكتروني: ${email}`,
+      phone ? `الهاتف: ${phone}` : null,
+      `التاريخ: ${date}`,
+    ].filter((x) => x !== null).join('\n');
+    return {
+      subject, text,
+      payload: {
+        _subject: subject,
+        _replyto: email,
+        _template: 'box',
+        _captcha: 'false',
+        'المراسلة الرسمية': text,
+        'نوع المراسلة': kind,
+        'الموضوع': topic,
+        'مقدّم المراسلة': name,
+        'الجهة / المؤسسة': org,
+        'البريد الإلكتروني': email,
+        'الهاتف': phone || '—',
+        'التاريخ': date,
+      },
+    };
+  }
+
+  /* ---------------- Contact form ---------------- */
   function setupForm() {
     const form = $('#contact-form');
     const status = $('#form-status');
@@ -280,14 +334,22 @@
 
       const btn = $('button[type="submit"]', form);
       btn.disabled = true; status.textContent = t('sending');
+      const letter = formalLetter(form);
       try {
-        const body = new URLSearchParams(new FormData(form)).toString();
-        const r = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
-        if (!r.ok) throw new Error(r.status);
+        if (form.elements['bot-field'] && form.elements['bot-field'].value) throw new Error('spam');
+        const r = await fetch(C.contact.formEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(letter.payload),
+        });
+        const res = await r.json().catch(() => ({}));
+        if (!r.ok || String(res.success) !== 'true') throw new Error(res.message || r.status);
         form.reset();
         status.textContent = t('sent');
       } catch (err) {
-        status.innerHTML = `${esc(t('sendFail'))} <a href="mailto:${esc(C.contact.email)}" style="text-decoration:underline">${esc(C.contact.email)}</a>`;
+        // Fallback: open the visitor's mail app with the same formal letter, ready to send.
+        const href = `mailto:${C.contact.email}?subject=${encodeURIComponent(letter.subject)}&body=${encodeURIComponent(letter.text)}`;
+        status.innerHTML = `${esc(t('sendFail'))} <a href="${esc(href)}" style="text-decoration:underline">${esc(C.contact.email)}</a>`;
         status.classList.add('is-error');
       } finally { btn.disabled = false; }
     });
