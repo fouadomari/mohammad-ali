@@ -12,11 +12,11 @@
   /* ---------------- UI strings ---------------- */
   const I18N = {
     ar: {
-      skipToContent: 'تخطٍّ إلى المحتوى', navRole: 'رئيس العلاقات العامة والإعلام',
+      skipToContent: 'تخطٍّ إلى المحتوى', navRole: 'رئيس مكتب العلاقات العامة والإعلام',
       navAbout: 'نبذة', navPillars: 'المحاور القيادية', navInitiatives: 'المبادرات والفعاليات',
       navCareer: 'المسيرة المهنية', navMedia: 'الإعلام والتكريمات', navCta: 'تواصل رسمي',
       heroHighlights: 'أبرز المحطات', heroContact: 'التواصل الرسمي', heroCv: 'تحميل السيرة التنفيذية (PDF)',
-      portraitCaption: 'رئيس العلاقات العامة والإعلام', portraitCaption2: 'عمّان',
+      portraitCaption: 'رئيس مكتب العلاقات العامة والإعلام', portraitCaption2: 'عمّان',
       pillarsEyebrow: 'Leadership Pillars', pillarsTitle: 'المحاور القيادية',
       pillarsLead: 'أربعة محاور تشكّل جوهر العمل المؤسسي في بناء العلاقات وصون السمعة وتمثيل المجلس.',
       initEyebrow: 'Initiatives & Events', initTitle: 'معرض المبادرات والفعاليات',
@@ -48,11 +48,11 @@
       cvMissing: 'السيرة التنفيذية غير متاحة حالياً — سيتم إضافتها قريباً.',
     },
     en: {
-      skipToContent: 'Skip to content', navRole: 'Head of Public Relations & Media',
+      skipToContent: 'Skip to content', navRole: 'Head of the Public Relations & Media Office',
       navAbout: 'Profile', navPillars: 'Leadership Pillars', navInitiatives: 'Initiatives & Events',
       navCareer: 'Career', navMedia: 'Media & Honors', navCta: 'Official Contact',
       heroHighlights: 'Key Highlights', heroContact: 'Official Contact', heroCv: 'Download Executive CV (PDF)',
-      portraitCaption: 'Head of Public Relations & Media', portraitCaption2: 'Amman',
+      portraitCaption: 'Head of the Public Relations & Media Office', portraitCaption2: 'Amman',
       pillarsEyebrow: 'المحاور القيادية', pillarsTitle: 'Leadership Pillars',
       pillarsLead: 'Four pillars at the core of building relationships, safeguarding reputation and representing the Board.',
       initEyebrow: 'المبادرات والفعاليات', initTitle: 'Initiatives & Events',

@@ -17,8 +17,8 @@ window.SITE_CONFIG = {
   person: {
     name: { ar: "أ. محمد علي أومري", en: "Mr. Mohammad Ali Omari" },
     title: {
-      ar: "رئيس العلاقات العامة والإعلام — المجلس العربي للاختصاصات الصحية",
-      en: "Head of Public Relations & Media — Arab Board of Health Specializations",
+      ar: "رئيس مكتب العلاقات العامة والإعلام — المجلس العربي للاختصاصات الصحية",
+      en: "Head of the Public Relations & Media Office — Arab Board of Health Specializations",
     },
     organization: { ar: "المجلس العربي للاختصاصات الصحية", en: "Arab Board of Health Specializations" },
     location: { ar: "عمّان، الأردن — نطاق إقليمي عربي", en: "Amman, Jordan — Regional / Arab World" },
