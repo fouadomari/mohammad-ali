@@ -4,6 +4,7 @@ Offline build for the flag -> portrait -> logo node-network intro.
 Reads   assets/src/portrait.jpg, assets/src/logo.png
 Writes  assets/intro/intro-nodes.js       (base64-packed typed arrays, portrait + logo)
         assets/intro/portrait-reveal.webp (crop with the subject outline baked into alpha)
+        assets/intro/portrait-framed.webp (same crop, background kept, for the framed intro)
         assets/intro/logo-reveal.webp     (council logo, white background removed)
 
 Run:    python tools/build_intro_nodes.py [--preview out.png]
@@ -212,6 +213,24 @@ def build_logo(rng):
             "pos": b64(pos), "pal": b64(labels.astype(np.uint8))}
 
 
+
+def write_framed(img):
+    """Full photo (background kept) for the framed intro portrait: same crop/size as the
+    reveal image so it lines up with the node data; a soft vignette and a darker foot
+    blend it into the green backdrop like the hero portrait."""
+    rgb = np.asarray(img, dtype=np.float64) / 255.0
+    h, w = rgb.shape[:2]
+    yy, xx = np.mgrid[0:h, 0:w]
+    u, v = (xx + 0.5) / w - 0.5, (yy + 0.5) / h - 0.45
+    d = np.sqrt((u / 0.62) ** 2 + (v / 0.70) ** 2)
+    vig = 1.0 - 0.28 * np.clip((d - 0.55) / 0.45, 0, 1) ** 1.6
+    foot = np.clip(((yy + 0.5) / h - 0.62) / 0.38, 0, 1)
+    tint = np.array([6, 21, 16]) / 255.0                       # --navy-950 (deep green)
+    out = rgb * vig[..., None]
+    out = out * (1 - 0.45 * foot[..., None]) + tint * (0.45 * foot[..., None])
+    Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)).save(
+        OUT_DIR / "portrait-framed.webp", "WEBP", quality=84, method=6)
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--preview", help="also write a PNG of the sampled nodes")
@@ -224,6 +243,7 @@ def main():
     scale = OUT_W / crop.width
     out_h = round(crop.height * scale)
     img = crop.resize((OUT_W, out_h), Image.LANCZOS)
+    write_framed(img)
     rgb = np.asarray(img, dtype=np.float64) / 255.0
     h, w = rgb.shape[:2]
     xs = CROP[0] + (np.arange(w) + 0.5) / scale

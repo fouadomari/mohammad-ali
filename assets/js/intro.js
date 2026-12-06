@@ -109,6 +109,8 @@
   var FLAG_STROKE = ['#2FC57A', '#F2F2F5', '#8A93A6', '#F0505E'];
   var STARS_X = [0.3, 0.5, 0.7];   // star centres, fraction of the flag width
   var STAR_R = 0.4;                // star outer radius, fraction of the stripe height
+  // Portrait frame (matches the hero portrait): dark mat, hairline gold border, gold corners.
+  var FRAME_PAD = 0.035;           // mat width, fraction of the framed height / column width
 
   var SPRITE_PX = 24;
   var MIN_R = 0.95;            // minimum node radius in CSS px, never scaled below this
@@ -439,33 +441,34 @@
     // Flag and portrait sit side by side (portrait on PORTRAIT_SIDE), centred as one group at
     // 42% of the height. Narrow / tall screens stack them: flag on top, portrait below.
     var ccx = vw / 2, ccy = 0.42 * vh, far = Math.hypot(vw, vh) * 0.62;
-    var aspect = W / H, s, pw, ph, ox, oy, fw, fh, fx, fy;
+    var aspect = W / H, s, pw, ph, ox, oy, fw, fh, fx, fy, pad = 0;
     var side = vw >= 700 && vw / vh >= 1.05;
     if (side) {
       var gap = Math.max(32, 0.045 * vw);
       // Portrait and flag share one height and one centre line, so they read as a tidy pair.
       var hp = Math.min(0.56 * vh, (0.86 * vw - gap) / (aspect + 1.5 * FLAG_REL));
-      ph = hp; pw = hp * aspect; s = ph / H;
-      fh = ph * FLAG_REL; fw = fh * 1.5;
-      var left = (vw - (pw + gap + fw)) / 2;
-      if (PORTRAIT_SIDE === 'right') { fx = left; ox = left + fw + gap; }
-      else { ox = left; fx = left + pw + gap; }
+      pad = Math.max(8, Math.round(FRAME_PAD * hp));   // framed portrait: outer height = hp
+      ph = hp - 2 * pad; pw = ph * aspect; s = ph / H;
+      fh = hp * FLAG_REL; fw = fh * 1.5;
+      var left = (vw - (pw + 2 * pad + gap + fw)) / 2;
+      if (PORTRAIT_SIDE === 'right') { fx = left; ox = left + fw + gap + pad; }
+      else { ox = left + pad; fx = left + pw + 2 * pad + gap; }
       oy = ccy - ph / 2;
       fy = ccy - fh / 2;
     } else {
       // Stacked: flag on top, portrait below, both the same width and centred.
       var gapV = Math.max(18, 0.025 * vh);
       var colW = Math.min(0.84 * vw, 460);
-      var fit = function (cw) { return { fw: cw, fh: cw * 2 / 3, pw: cw, ph: cw / aspect, p: 0 }; };
+      var fit = function (cw) { var p = Math.max(8, Math.round(FRAME_PAD * cw)), iw = cw - 2 * p; return { fw: cw, fh: cw * 2 / 3, pw: iw, ph: iw / aspect, p: p }; };
       var g = fit(colW);
       var room = 0.74 * vh;
       if (g.fh + gapV + g.ph + g.p * 2 > room) g = fit(colW * room / (g.fh + gapV + g.ph + g.p * 2));
-      fw = g.fw; fh = g.fh; pw = g.pw; ph = g.ph; s = ph / H;
+      fw = g.fw; fh = g.fh; pw = g.pw; ph = g.ph; pad = g.p; s = ph / H;
       var top = ccy - (fh + gapV + ph + g.p * 2) / 2;
       fx = (vw - fw) / 2; fy = Math.max(56, top);
       ox = (vw - pw) / 2; oy = fy + fh + gapV + g.p;
     }
-    L = { vw: vw, vh: vh, s: s, pw: pw, ph: ph, ox: ox, oy: oy, cx: ccx, cy: ccy, far: far,
+    L = { vw: vw, vh: vh, s: s, pw: pw, ph: ph, ox: ox, oy: oy, pad: pad, cx: ccx, cy: ccy, far: far,
           fw: fw, fh: fh, fx: fx, fy: fy, fs: fw / FW, waveA: 0.016 * fh };
     L.nodeGain = Math.max(0.55, Math.min(1, s * 1.25));
     L.lineW = Math.max(0.5, 0.75 * s);
@@ -615,6 +618,34 @@
     bar.style.transform = 'scaleX(' + clamp01(t / (BUTTON ? T.holdEnd : T.end)).toFixed(4) + ')';
   }
 
+  // Framed portrait: dark green mat + hairline gold border + gold corner brackets, the same
+  // look as the hero portrait frame. `a` is opacity, `sc` scales it about its centre.
+  function drawFrame(a, sc) {
+    if (a <= 0.003) return;
+    var p = L.pad, w = (L.pw + 2 * p) * sc, h = (L.ph + 2 * p) * sc;
+    var x = L.ox + L.pw / 2 - w / 2, y = L.oy + L.ph / 2 - h / 2;
+    var c = Math.max(14, 0.075 * Math.min(w, h)), lw = Math.max(1.5, 0.004 * h);
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 0.08 * h; ctx.shadowOffsetY = 0.03 * h;
+    ctx.fillStyle = 'rgba(8,26,18,0.92)';
+    ctx.fillRect(x, y, w, h);
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = 'rgba(201,168,76,0.38)'; ctx.lineWidth = 1;
+    ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+    ctx.strokeStyle = 'rgba(201,168,76,0.22)';
+    ctx.strokeRect(x + p - 0.5, y + p - 0.5, w - 2 * p + 1, h - 2 * p + 1);   // inner hairline
+    ctx.strokeStyle = '#C9A84C'; ctx.lineWidth = lw; ctx.lineCap = 'square';
+    var o = lw / 2;
+    ctx.beginPath();
+    ctx.moveTo(x + o, y + c); ctx.lineTo(x + o, y + o); ctx.lineTo(x + c, y + o);
+    ctx.moveTo(x + w - c, y + o); ctx.lineTo(x + w - o, y + o); ctx.lineTo(x + w - o, y + c);
+    ctx.moveTo(x + o, y + h - c); ctx.lineTo(x + o, y + h - o); ctx.lineTo(x + c, y + h - o);
+    ctx.moveTo(x + w - c, y + h - o); ctx.lineTo(x + w - o, y + h - o); ctx.lineTo(x + w - o, y + h - c);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   // Act one: flag -> portrait -> photo in front of the flag, then all of it disperses
   // (k/kE here are the act-one dispersal, not the final hand-off).
   function drawActOne(t, vw, vh, k, kE) {
@@ -660,18 +691,23 @@
 
     drawFlag(t, flagLevel, 1 + 0.06 * k);
 
+    // Frame: fades in while the portrait forms, so the mesh assembles inside it.
+    var frameT = smooth((t - T.morph) / (T.meshDone - T.morph));
+    if (frameT > 0) drawFrame(frameT * (1 - k), 1 + 0.06 * k);
+
     // edges: gated on settle progress only, batched by colour x alpha tier
     var flagEdgeGain = EDGE_ALPHA * 1.1 * (1 - 0.55 * flagT) * (1 - smooth((t - T.morph) / 350));
     if (flagEdgeGain > 0.004) drawEdges(fEdges, FLAG_STROKE, flagGate, flagEdgeGain, Math.max(0.5, 0.75 * L.fs), cx, cy);
     var edgeGain = EDGE_ALPHA * (1 - photoT) * (1 - k);
     if (edgeGain > 0.004 && t > T.morph) drawEdges(pEdges, BRAND, settle, edgeGain, L.lineW, cx, cy);
 
-    // photo (alpha WebP, so no box): scales up ~6% while fading during hand-off
+    // photo (full picture with its background, inside the frame): scales up ~6% with the
+    // frame while fading during hand-off
     if (photoT > 0) {
       var ps = 1 + 0.06 * k, pw = L.pw * ps, ph = L.ph * ps;
       ctx.save();
       ctx.globalAlpha = photoT * (1 - k);
-      var px0 = L.ox - (pw - L.pw) / 2, py0 = L.oy - (ph - L.ph) * 0.42;
+      var px0 = L.ox - (pw - L.pw) / 2, py0 = L.oy - (ph - L.ph) / 2;
       ctx.beginPath(); ctx.rect(px0, py0, pw, ph); ctx.clip();
       ctx.drawImage(photo, px0, py0, pw, ph);
       ctx.restore();
