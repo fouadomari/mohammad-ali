@@ -9,8 +9,8 @@
    ===================================================================== */
 window.SITE_CONFIG = {
   /* ---------- Assets ---------- */
-  portrait: "./portrait.jpg",
-  avatar: "./portrait-avatar.jpg", // square face crop used in the contact card and footer
+  portrait: "./portrait.jpg?v=2",
+  avatar: "./portrait-avatar.jpg?v=2", // square face crop used in the contact card and footer
   cv: "./cv.pdf",
 
   /* ---------- Identity ---------- */

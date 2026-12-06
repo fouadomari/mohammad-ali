@@ -11,7 +11,7 @@ Run:    python tools/build_intro_nodes.py [--preview out.png]
 
 Nothing here runs in the browser: the page only ever downloads the outputs.
 
-The photo has a busy room behind him (chairs, carpet, people), so a colour flood-fill alone
+The photo has a room behind him (pillars, lamps, chairs), so a colour flood-fill alone
 cannot find the outline. Instead a hand-traced outline polygon (OUTLINE, many points, never
 straight cuts through cheeks or ears) gives a prior, and a small two-model colour classifier
 refines every pixel within REFINE px of that outline, so the edge follows the real hair,
@@ -32,7 +32,7 @@ LOGO_SRC = ROOT / "assets" / "src" / "logo.png"
 OUT_DIR = ROOT / "assets" / "intro"
 
 # --- tuning (source-image pixels) ---------------------------------------------------------
-CROP = (130, 140, 926, 906)     # head + torso (x0, y0, x1, y1)
+CROP = (118, 60, 818, 935)      # head + torso to the waist, 4:5 (x0, y0, x1, y1)
 OUT_W = 760                     # reveal image + node coordinate space width
 N_POINTS = 3300
 N_COLORS = 20
@@ -45,20 +45,21 @@ SEED = 7
 
 # Subject outline, clockwise from the top of the hair (source pixels).
 OUTLINE = [
-    (530, 163), (562, 166), (592, 176), (614, 194), (628, 218), (636, 246), (640, 276),
-    (643, 300), (650, 318), (652, 342), (648, 368), (641, 386), (633, 398),       # right ear
-    (628, 414), (640, 424), (680, 440), (722, 458), (760, 480), (802, 502), (820, 532),
-    (832, 580), (846, 640), (866, 700), (884, 760), (900, 820), (910, 906),
-    (146, 906), (152, 840), (166, 770), (186, 700), (206, 640), (224, 580), (240, 530),
-    (252, 492), (270, 466), (302, 451), (350, 437), (398, 424), (432, 414),
-    (428, 398), (420, 384), (414, 364), (411, 340), (414, 320), (420, 304),        # left ear
-    (419, 278), (422, 250), (430, 222), (446, 196), (470, 182), (498, 173),
+    (415, 97), (450, 100), (485, 112), (510, 135), (524, 165), (530, 200), (532, 225),
+    (538, 240), (536, 270), (530, 292), (522, 305),                                 # right ear
+    (518, 330), (516, 348), (540, 358), (580, 378), (630, 402), (680, 425), (722, 445),
+    (748, 468), (762, 505), (772, 560), (782, 630), (792, 700), (798, 780), (800, 860),
+    (800, 935),
+    (130, 935), (130, 860), (133, 790), (140, 720), (150, 640), (163, 570), (180, 500),
+    (198, 458), (235, 438), (285, 422), (330, 408), (352, 396), (350, 378), (335, 350),
+    (322, 320), (312, 300), (305, 280), (303, 255), (305, 230),                     # left ear
+    (308, 205), (306, 180), (312, 150), (330, 125), (355, 108), (385, 99),
 ]
 REFINE = 10                      # px either side of the outline the colour model may move it
-FACE = (532, 335, 100, 128)      # cx, cy, rx, ry of the face ellipse (boosted)
+FACE = (420, 262, 95, 118)      # cx, cy, rx, ry of the face ellipse (boosted)
 FACE_BOOST = 4.0
 OUTLINE_BOOST = 2.2              # extra density along the outline (shoulders read)
-HEAD_FOCUS = (532, 330)          # stagger origin: the face lands first
+HEAD_FOCUS = (420, 255)          # stagger origin: the face lands first
 # --------------------------------------------------------------------------------------------
 
 

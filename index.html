@@ -8,14 +8,14 @@
   <meta name="theme-color" content="#061510" />
   <meta property="og:title" content="أ. محمد علي أومري — رئيس مكتب العلاقات العامة والإعلام" />
   <meta property="og:description" content="المجلس العربي للاختصاصات الصحية — عمّان، الأردن" />
-  <meta property="og:image" content="./portrait.jpg" />
+  <meta property="og:image" content="./portrait.jpg?v=2" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23061510'/%3E%3Crect x='5' y='5' width='54' height='54' rx='7' fill='none' stroke='%23C9A84C' stroke-width='2'/%3E%3Ctext x='32' y='41' font-family='Georgia,serif' font-size='24' text-anchor='middle' fill='%23C9A84C'%3EMO%3C/text%3E%3C/svg%3E" />
 
-  <link rel="apple-touch-icon" href="./portrait-avatar.jpg" />
+  <link rel="apple-touch-icon" href="./portrait-avatar.jpg?v=2" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
-  <link rel="preload" as="image" href="./portrait.jpg" />
+  <link rel="preload" as="image" href="./portrait.jpg?v=2" />
 
   <script>document.documentElement.classList.replace('no-js','js');</script>
   <script src="https://cdn.tailwindcss.com/3.4.16"></script>
@@ -49,8 +49,8 @@
        Syrian flag -> portrait -> council logo, drawn by assets/js/intro.js from data generated
        by tools/build_intro_nodes.py (assets/intro/*). -->
   <div id="intro" class="intro"
-       data-nodes="./assets/intro/intro-nodes.js?v=9"
-       data-photo="./assets/intro/portrait-framed.webp?v=1"
+       data-nodes="./assets/intro/intro-nodes.js?v=10"
+       data-photo="./assets/intro/portrait-framed.webp?v=2"
        data-logo="./assets/intro/logo-reveal.webp?v=9">
     <div class="intro-bg"></div>
     <canvas class="intro-canvas" aria-hidden="true"></canvas>
@@ -114,7 +114,7 @@
           <figure class="portrait-frame" id="portrait-frame">
             <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
             <div class="portrait-inner">
-              <img id="hero-portrait" src="./portrait.jpg" alt="أ. محمد علي أومري" width="800" height="1000" />
+              <img id="hero-portrait" src="./portrait.jpg?v=2" alt="أ. محمد علي أومري" width="800" height="1000" />
             </div>
             <figcaption class="portrait-caption">
               <span data-i18n="portraitCaption">رئيس مكتب العلاقات العامة والإعلام</span>
@@ -139,7 +139,7 @@
         <div class="grid lg:grid-cols-[0.8fr_1.2fr] gap-8 lg:gap-12">
           <aside class="contact-card reveal">
             <div class="contact-id">
-              <span class="avatar avatar-lg"><img src="./portrait-avatar.jpg" alt="" data-avatar width="400" height="400" loading="lazy" /></span>
+              <span class="avatar avatar-lg"><img src="./portrait-avatar.jpg?v=2" alt="" data-avatar width="400" height="400" loading="lazy" /></span>
               <div>
                 <p class="contact-id-name" data-bind="person.name">أ. محمد علي أومري</p>
                 <p class="contact-id-title" data-bind="person.title">رئيس مكتب العلاقات العامة والإعلام — المجلس العربي للاختصاصات الصحية</p>
@@ -204,7 +204,7 @@
     <div class="mx-auto max-w-site px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row items-center justify-between gap-6">
       <div class="flex items-center gap-3">
         <img class="footer-logo" src="./assets/intro/logo-reveal.webp" alt="شعار المجلس العربي للاختصاصات الصحية" width="640" height="514" loading="lazy" />
-        <span class="avatar"><img src="./portrait-avatar.jpg" alt="" data-avatar width="400" height="400" loading="lazy" /></span>
+        <span class="avatar"><img src="./portrait-avatar.jpg?v=2" alt="" data-avatar width="400" height="400" loading="lazy" /></span>
         <div class="leading-tight">
           <p class="footer-name" data-bind="person.name">أ. محمد علي أومري</p>
           <p class="footer-sub"><span data-i18n="copyright">جميع الحقوق محفوظة</span> © <span id="year">2026</span></p>
@@ -215,7 +215,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./assets/js/config.js?v=17" defer></script>
+  <script src="./assets/js/config.js?v=18" defer></script>
   <script src="./assets/js/app.js?v=23" defer></script>
   <script src="./assets/js/intro.js?v=11" defer></script>
 </body>
