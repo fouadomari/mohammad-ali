@@ -33,7 +33,7 @@
       contactNote: 'تُعالَج المراسلات الرسمية خلال أيام العمل، ويتم الرد عبر القنوات المعتمدة للمجلس.',
       fInquiry: 'نوع المراسلة', iqInvite: 'دعوة رسمية', iqMedia: 'تنسيق إعلامي', iqPartner: 'شراكة مؤسسية',
       fName: 'الاسم الكامل', fOrg: 'الجهة / المؤسسة', fEmail: 'البريد الإلكتروني', fPhone: 'رقم الهاتف (اختياري)',
-      fSubject: 'الموضوع', fMessage: 'نص المراسلة', fSubmit: 'إرسال المراسلة',
+      fSubject: 'الموضوع', fMessage: 'نص المراسلة', fSubmit: 'إرسال المراسلة عبر واتساب', fEmailAlt: 'أو أرسلها عبر البريد الإلكتروني',
       copyright: 'جميع الحقوق محفوظة', replay: 'إعادة عرض المقدمة', backTop: 'العودة للأعلى',
       m0: 'سنوات الخبرة', m1: 'الدول والوزارات', m2: 'المؤتمرات والفعاليات', m3: 'الشراكات والاتفاقيات',
       // dynamic
@@ -44,7 +44,8 @@
       mediaOpen: 'عرض التغطية',
       sending: 'جارٍ الإرسال…', sent: 'تم استلام مراسلتكم، وسيتم التواصل معكم عبر القنوات الرسمية.',
       invalid: 'يُرجى استكمال الحقول المطلوبة بشكل صحيح.',
-      sendFail: 'تعذّر الإرسال حالياً. يمكنكم إرسال المراسلة مباشرة عبر البريد:',
+      waOpened: 'تم تجهيز المراسلة في واتساب — اضغطوا «إرسال» هناك لإتمامها.',
+      mailOpened: 'تم تجهيز المراسلة في برنامج البريد — اضغطوا «إرسال» هناك لإتمامها.',
       cvMissing: 'السيرة التنفيذية غير متاحة حالياً — سيتم إضافتها قريباً.',
     },
     en: {
@@ -69,7 +70,7 @@
       contactNote: 'Official correspondence is handled on working days and answered through the Board’s official channels.',
       fInquiry: 'Inquiry type', iqInvite: 'Official Invitation', iqMedia: 'Media Coordination', iqPartner: 'Institutional Partnership',
       fName: 'Full name', fOrg: 'Organisation', fEmail: 'Email', fPhone: 'Phone (optional)',
-      fSubject: 'Subject', fMessage: 'Message', fSubmit: 'Send Message',
+      fSubject: 'Subject', fMessage: 'Message', fSubmit: 'Send via WhatsApp', fEmailAlt: 'or send it by email',
       copyright: 'All rights reserved', replay: 'Replay Intro', backTop: 'Back to top',
       m0: 'Years of Experience', m1: 'Countries & Ministries', m2: 'Conferences & Events', m3: 'Partnerships & Agreements',
       cat_conferences: 'Conferences & Events', cat_partnerships: 'Partnerships', cat_media: 'Media Coverage',
@@ -79,7 +80,8 @@
       mediaOpen: 'View coverage',
       sending: 'Sending…', sent: 'Your message has been received. We will respond through official channels.',
       invalid: 'Please complete the required fields correctly.',
-      sendFail: 'Could not send right now. You can send it directly by email:',
+      waOpened: 'Your letter is ready in WhatsApp — press Send there to complete it.',
+      mailOpened: 'Your letter is ready in your mail app — press Send there to complete it.',
       cvMissing: 'The executive CV is not available yet — it will be added shortly.',
     },
   };
@@ -263,7 +265,7 @@
     toastTimer = setTimeout(() => el.classList.remove('is-shown'), 3800);
   }
 
-  /* ---------------- Formal letter for the official inbox ----------------
+  /* ---------------- Formal letter (WhatsApp / email) ----------------
      The message always reaches the Board in Arabic official-correspondence form:
      addressee, subject, salutation, body, closing, sender block and date. */
   const INQUIRY_AR = {
@@ -298,31 +300,16 @@
       phone ? `الهاتف: ${phone}` : null,
       `التاريخ: ${date}`,
     ].filter((x) => x !== null).join('\n');
-    return {
-      subject, text,
-      payload: {
-        _subject: subject,
-        _replyto: email,
-        _template: 'box',
-        _captcha: 'false',
-        'المراسلة الرسمية': text,
-        'نوع المراسلة': kind,
-        'الموضوع': topic,
-        'مقدّم المراسلة': name,
-        'الجهة / المؤسسة': org,
-        'البريد الإلكتروني': email,
-        'الهاتف': phone || '—',
-        'التاريخ': date,
-      },
-    };
+    return { subject, text };
   }
 
   /* ---------------- Contact form ---------------- */
   function setupForm() {
     const form = $('#contact-form');
     const status = $('#form-status');
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
+    const coarse = window.matchMedia('(pointer: coarse)').matches;   // phones / tablets
+
+    function valid() {
       status.classList.remove('is-error');
       let ok = true;
       $$('input[required], textarea[required]', form).forEach((f) => {
@@ -330,29 +317,33 @@
         f.classList.toggle('is-invalid', bad);
         if (bad) ok = false;
       });
-      if (!ok) { status.textContent = t('invalid'); status.classList.add('is-error'); return; }
+      if (!ok) { status.textContent = t('invalid'); status.classList.add('is-error'); }
+      return ok && !(form.elements['bot-field'] && form.elements['bot-field'].value);
+    }
+    // Phones hand the link to the app; desktops open WhatsApp Web / the mail app in a new tab.
+    function go(url, newTab) {
+      if (newTab && !coarse) window.open(url, '_blank', 'noopener');
+      else window.location.href = url;
+    }
 
-      const btn = $('button[type="submit"]', form);
-      btn.disabled = true; status.textContent = t('sending');
+    // Primary: WhatsApp to the office number, formal letter pre-written.
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!valid()) return;
       const letter = formalLetter(form);
-      try {
-        if (form.elements['bot-field'] && form.elements['bot-field'].value) throw new Error('spam');
-        const r = await fetch(C.contact.formEndpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify(letter.payload),
-        });
-        const res = await r.json().catch(() => ({}));
-        if (!r.ok || String(res.success) !== 'true') throw new Error(res.message || r.status);
-        form.reset();
-        status.textContent = t('sent');
-      } catch (err) {
-        // Fallback: open the visitor's mail app with the same formal letter, ready to send.
-        const href = `mailto:${C.contact.formEmail}?subject=${encodeURIComponent(letter.subject)}&body=${encodeURIComponent(letter.text)}`;
-        status.innerHTML = `${esc(t('sendFail'))} <a href="${esc(href)}" style="text-decoration:underline">${esc(C.contact.formEmail)}</a>`;
-        status.classList.add('is-error');
-      } finally { btn.disabled = false; }
+      const text = `*${letter.subject}*\n\n${letter.text}`;
+      go(`https://wa.me/${C.contact.whatsapp}?text=${encodeURIComponent(text)}`, true);
+      status.textContent = t('waOpened');
     });
+
+    // Alternative: the visitor's own mail app, same letter.
+    $('#send-email').addEventListener('click', () => {
+      if (!valid()) return;
+      const letter = formalLetter(form);
+      go(`mailto:${C.contact.formEmail}?subject=${encodeURIComponent(letter.subject)}&body=${encodeURIComponent(letter.text)}`, false);
+      status.textContent = t('mailOpened');
+    });
+
     form.addEventListener('input', (e) => e.target.classList && e.target.classList.remove('is-invalid'));
   }
 

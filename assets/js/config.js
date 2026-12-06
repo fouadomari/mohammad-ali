@@ -30,11 +30,11 @@ window.SITE_CONFIG = {
     email: "public_relation@arab-board.org",  // official email
     linkedin: "https://www.linkedin.com/in/mohammad-omari-953284322",
     phone: "+962 78 988 2733",                 // personal mobile ("" to hide)
-    // Contact-form delivery: api/contact.js (Vercel) emails each message to `formEmail` via Gmail SMTP as a formal
-    // letter (the official `email` above stays the one shown on the page).
-    // Needs GMAIL_USER + GMAIL_APP_PASSWORD set in Vercel (see api/contact.js).
+    // Contact form: "Send" opens WhatsApp to this number with the formal letter ready;
+    // the "or by email" link opens the visitor's mail app addressed to formEmail.
+    // (The official `email` above stays the one shown on the page.)
+    whatsapp: "962789882733",                  // international format, digits only
     formEmail: "mohammadaliomari30@gmail.com",
-    formEndpoint: "/api/contact",               // Vercel function (api/contact.js)
     office: { ar: "مقر المجلس — شارع بهجت التلهوني، عمّان، الأردن", en: "Board Headquarters — Bahjat Al-Talhouni St., Amman, Jordan" },
   },
 

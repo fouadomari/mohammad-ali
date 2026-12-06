@@ -316,6 +316,8 @@ html[dir="rtl"] .media-card:hover .media-link svg { transform: scaleX(-1) transl
 .field input.is-invalid, .field textarea.is-invalid { border-color: #c2706a; }
 .form-status { font-size: .9rem; color: var(--gold-soft); }
 .form-status.is-error { color: #e3a29c; }
+.form-alt { background: none; border: 0; padding: .25rem 0; color: var(--muted); font-size: .9rem; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.form-alt:hover, .form-alt:focus-visible { color: var(--gold-soft); }
 
 /* footer */
 .footer { border-top: 1px solid var(--line-soft); background: rgba(6,21,16,.82); }

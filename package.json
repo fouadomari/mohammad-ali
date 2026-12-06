@@ -1,8 +1,0 @@
-{
-  "name": "mohammad-omari-portfolio",
-  "private": true,
-  "description": "Static portfolio; api/contact.js is a Vercel function that emails the contact form.",
-  "dependencies": {
-    "nodemailer": "^6.9.14"
-  }
-}
