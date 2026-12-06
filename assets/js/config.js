@@ -31,7 +31,7 @@ window.SITE_CONFIG = {
     linkedin: "https://www.linkedin.com/in/mohammad-omari-953284322",
     phone: "+962 78 988 2733",                 // personal mobile ("" to hide)
     // Contact-form delivery: api/contact.js (Vercel) emails each message to `formEmail` via Gmail SMTP as a formal
-    // letter (the official `email` above stays the one shown on the page). The very first
+    // letter (the official `email` above stays the one shown on the page).
     // Needs GMAIL_USER + GMAIL_APP_PASSWORD set in Vercel (see api/contact.js).
     formEmail: "mohammadaliomari30@gmail.com",
     formEndpoint: "/api/contact",               // Vercel function (api/contact.js)
